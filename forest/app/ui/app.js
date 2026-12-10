@@ -194,7 +194,7 @@ function renderForestLegend() {
   box.append(el("div", { class: "r" }, osmSw, el("b", {}, "OSM trees"), "single trees and tree rows from OpenStreetMap"));
   const twSw = el("span", { class: "ramp" }); twSw.style.background = `rgb(${S.overlay.town.join(",")})`;
   box.append(el("div", { class: "r" }, twSw, el("b", {}, "town trees"), "scattered trees in towns"));
-  box.append(el("div", { class: "osmwait" },
+  box.append(el("div", { class: "note" },
     "Colour = biome. Dark → bright = thin → thick forest. Transparent = no trees. "
     + "Shows the forest types as they were at the tile's last build."));
 }
