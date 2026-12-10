@@ -6,6 +6,8 @@ All notable changes to ForestStudio XP are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-10
+
 ### Fixed
 - Tiles inside a region's map box but outside its OpenStreetMap file (Panama in Colombia's box, e.g.
   Tocumen MPTO) were built without any OSM data: trees on runways, roads and buildings. They are now
@@ -15,6 +17,8 @@ All notable changes to ForestStudio XP are listed here. The format follows
   downloaded before. Other tiles are greyed out and can't be selected (unless built or with data, so
   they can be deleted). A region whose file isn't downloaded yet shows a "Download …'s map data"
   button in the Tiles tab; Tile info says which country to add.
+- The forest overlay legend no longer covers most of the map: it is at most 320 px wide, long
+  rows and the closing note wrap, and it scrolls instead of growing past the map's height.
 
 ## [0.1.0] - 2026-11-27
 
@@ -37,5 +41,6 @@ First public release.
 - Parallel builds in worker processes, sized to the computer's cores and memory.
 - Command line (`forest`) for debugging, running the same tasks as the app.
 
-[Unreleased]: https://github.com/santigarcor/foreststudio-xp/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/santigarcor/foreststudio-xp/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/santigarcor/foreststudio-xp/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/santigarcor/foreststudio-xp/releases/tag/v0.1.0
