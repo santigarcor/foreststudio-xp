@@ -35,7 +35,7 @@ every downloaded country file that covers them.
 - **FPS-aware settings**: a tree budget per tile and three performance profiles (low / medium /
   high). Every setting is explained in plain language and marked with how much it affects frame rate.
 - **Works next to your other scenery**: ortho tiles (e.g. OrthoStudio), simHeaven X-World and airport
-  packs. ForestStudio never changes your installed scenery; it only adds one folder link.
+  packs. ForestStudio never changes your installed scenery; it only adds one folder link per continent.
 
 ## Requirements
 
@@ -61,8 +61,8 @@ rights) into `%LOCALAPPDATA%\Programs\ForestStudio XP` and adds ForestStudio XP 
 
 The window uses Microsoft Edge WebView2, which Windows 10/11 already have. To update, run the newer
 setup over the old one. **Uninstalling** (Settings → Apps) removes only the program: your data folder
-(downloads, built tiles, settings) and the forest pack link in X-Plane stay. To remove those too,
-press **Uninstall pack** in the app first, then delete the data folder shown in Settings.
+(downloads, built tiles, settings) and the forest pack links in X-Plane stay. To remove those too,
+press **Uninstall packs** in the app first, then delete the data folder shown in Settings.
 
 ### macOS
 
@@ -134,24 +134,43 @@ included or downloaded automatically.
    Built tiles outlined in orange are outdated (see below).
 3. Press **Build selected**. The first build also downloads the biome map. Each tile takes about 1–2 minutes once its data is downloaded. Follow progress in the
    **Build queue**.
-4. Press **Install pack in X-Plane** (once). This adds a single folder link,
-   `Custom Scenery/forest_studio_xp`, that points to your built tiles (all regions). Every tile you build
-   later shows up there automatically.
+4. Press **Install packs in X-Plane**. This adds one folder link per continent you have built tiles in,
+   e.g. `Custom Scenery/forest_studio_xp_america`, pointing to those tiles. Every tile you build later on
+   that continent shows up there automatically; press it again after your first tile on another continent.
 5. Restart X-Plane. After rebuilding tiles that were already loaded, *Developer → Reload scenery* is enough.
 
 ### Scenery order
 
-In `Custom Scenery/scenery_packs.ini`, put `forest_studio_xp`:
+There is one ForestStudio pack per continent (`forest_studio_xp_america`, `_europe`, `_asia`, `_africa`,
+`_oceania`, `_antarctica`), so each fits inside that continent's block of
+[simHeaven X-World](https://simheaven.com) and you can keep the blocks in the order X-World's manual shows.
+In `Custom Scenery/scenery_packs.ini`, put each one:
 
 - **below** airport and city packs (they bring their own trees, and ForestStudio's tiles would hide them);
-- **above** simHeaven X-World (`X-World_America-4-extras`, `-7-forests`) and your ortho tiles.
+- **between layers 3 and 4 of its X-World continent**, if you use X-World: below `1-vfr` (which keeps our
+  trees off its landmarks) and above `4-extras`, `6-scenery` and `7-forests` (whose trees ours replace);
+- **above** your ortho tiles.
+
+```text
+SCENERY_PACK Custom Scenery/<your airports and cities>/
+SCENERY_PACK Custom Scenery/simHeaven_X-World_America-1-vfr/
+SCENERY_PACK Custom Scenery/simHeaven_X-World_America-2-regions/
+SCENERY_PACK Custom Scenery/simHeaven_X-World_America-3-details/
+SCENERY_PACK Custom Scenery/forest_studio_xp_america/
+SCENERY_PACK Custom Scenery/simHeaven_X-World_America-4-extras/
+...
+SCENERY_PACK Custom Scenery/simHeaven_X-World_Europe-3-details/
+SCENERY_PACK Custom Scenery/forest_studio_xp_europe/
+SCENERY_PACK Custom Scenery/simHeaven_X-World_Europe-4-extras/
+...
+SCENERY_PACK Custom Scenery/<your ortho tiles>/
+```
+
+X-Plane adds a new pack at the top of the file on its next start, so move it then (with X-Plane closed).
+ForestStudio never edits this file; the **Tiles** tab warns when a pack is disabled or in the wrong place.
 
 On built tiles, ForestStudio's forests replace the forests of everything below them. Unbuilt tiles keep
 whatever forests you had before.
-
-Upgrading from a version with one pack per region (`forest_colombia`): ForestStudio moves your tiles into
-the new pack by itself and keeps your existing `forest_colombia` link pointing at it, so your scenery order
-stays as it is.
 
 ## Using the app
 
@@ -169,7 +188,7 @@ selects them so you can rebuild them in one go.
 
 **Where your data lives**: downloads, built tiles and your settings are kept in a data folder,
 `.foreststudio` in your user folder by default. Change it under *Settings → Data folder* (for example
-to put it on another drive). ForestStudio moves the data and updates the X-Plane link for you.
+to put it on another drive). ForestStudio moves the data and updates the X-Plane links for you.
 
 ## Command line
 

@@ -78,9 +78,9 @@ def test_switch_to_existing_data_moves_nothing(home, tmp_path):
 def test_xplane_link_follows_the_move(home, tmp_path):
     from forest import pack
 
-    (home.out / "forest_colombia" / "Earth nav data").mkdir(parents=True)
-    link = home.xplane / "Custom Scenery" / "forest_colombia"
-    pack.make_link(home.out / "forest_colombia", link)
+    (home.out / "forest_studio_xp_america" / "Earth nav data").mkdir(parents=True)
+    link = home.xplane / "Custom Scenery" / "forest_studio_xp_america"
+    pack.make_link(home.out / "forest_studio_xp_america", link)
     new = tmp_path / "FS2"
     datafolder.change(str(new))
-    assert os.path.realpath(link).lower() == str((new / "out" / "forest_colombia").resolve()).lower()
+    assert os.path.realpath(link).lower() == str((new / "out" / "forest_studio_xp_america").resolve()).lower()

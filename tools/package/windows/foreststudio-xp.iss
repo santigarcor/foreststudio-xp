@@ -6,7 +6,7 @@
 ; The shortcuts run the bundled pythonw.exe (no console window, rule 4) with -I (isolated from any
 ; PYTHONPATH / user site-packages) and -m forest.app.main.
 ; Uninstall removes only the program folder: never the data folder (~\.foreststudio or the one
-; chosen in Settings) and never the forest_studio_xp link in X-Plane's Custom Scenery.
+; chosen in Settings) and never the forest_studio_xp_* links in X-Plane's Custom Scenery.
 
 #ifndef AppVersion
   #error AppVersion is required (/DAppVersion=x.y.z)
@@ -56,8 +56,8 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
 
 [Messages]
-english.ConfirmUninstall=Remove %1 from this computer?%n%nOnly the program is removed. Your ForestStudio data folder (downloads, built tiles, settings) and the forest pack link in X-Plane's Custom Scenery are kept. To remove the pack from X-Plane, use "Uninstall pack" in the app first.
-spanish.ConfirmUninstall=¿Desinstalar %1 de este equipo?%n%nSolo se elimina el programa. La carpeta de datos de ForestStudio (descargas, tiles generados, ajustes) y el enlace del pack en Custom Scenery de X-Plane se conservan. Para quitar el pack de X-Plane, use primero "Uninstall pack" en la aplicación.
+english.ConfirmUninstall=Remove %1 from this computer?%n%nOnly the program is removed. Your ForestStudio data folder (downloads, built tiles, settings) and the forest pack links in X-Plane's Custom Scenery are kept. To remove the packs from X-Plane, use "Uninstall packs" in the app first.
+spanish.ConfirmUninstall=¿Desinstalar %1 de este equipo?%n%nSolo se elimina el programa. La carpeta de datos de ForestStudio (descargas, tiles generados, ajustes) y los enlaces de los packs en Custom Scenery de X-Plane se conservan. Para quitar los packs de X-Plane, use primero "Uninstall packs" en la aplicación.
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked

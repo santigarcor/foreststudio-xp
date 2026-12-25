@@ -265,7 +265,7 @@ def save(xplane_root: Path | str, dsftool: Path | str | None = None, path: Path 
     is found automatically); inside the project it's stored relative (portable)."""
     path = path or LOCAL_TOML
     text = ("# ForestStudio XP - this machine's settings (written by the app; not in git).\n"
-            "# ForestStudio only READS from the X-Plane install, except its own Custom Scenery/forest_* link.\n\n"
+            "# ForestStudio only READS from the X-Plane install, except its own Custom Scenery/forest_studio_xp_* links.\n\n"
             # a TOML basic string (toml_str); a literal '...' breaks on paths like C:\Users\O'Neil
             f"[xplane]\nroot = {toml_str(str(Path(xplane_root)))}\n")
     if dsftool and Path(dsftool).resolve() != BUNDLED_DSFTOOL.resolve():

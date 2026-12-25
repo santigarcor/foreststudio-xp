@@ -62,11 +62,11 @@
       <div id="selMsg" class="msg"></div>
       <div id="selList" class="chips"></div>
 
-      <h3>X-Plane pack</h3>
+      <h3>X-Plane packs</h3>
       <div id="packBox" class="info"></div>
       <div class="row">
-        <button id="packInstall" class="primary">Install pack in X-Plane</button>
-        <button id="packUninstall" class="ghost">Uninstall pack</button>
+        <button id="packInstall" class="primary">Install packs in X-Plane</button>
+        <button id="packUninstall" class="ghost">Uninstall packs</button>
       </div>
       <div id="packMsg" class="msg"></div>
 
@@ -203,7 +203,7 @@
   <div class="page-inner">
     <div class="row between"><h2>Disk space</h2><button id="diskRefresh" class="ghost">Refresh</button></div>
     <p class="hint">Everything ForestStudio downloads and builds lives in its data folder (<code>.foreststudio</code> in
-      your user folder). X-Plane only has a link to the built pack, so it takes no extra space there.</p>
+      your user folder). X-Plane only has links to the built packs, so they take no extra space there.</p>
     <div id="diskBody"></div>
   </div>
 </main>
@@ -214,7 +214,7 @@
     <h2>Settings</h2>
     <p class="hint">Where X-Plane 12 is on this computer. Saved in your data folder
       (<code>.foreststudio/config/local.toml</code>). ForestStudio only reads from X-Plane, except its own
-      <code>Custom Scenery/forest_*</code> link.</p>
+      <code>Custom Scenery/forest_studio_xp_*</code> links.</p>
     <div class="field">
       <div class="lbl"><span>X-Plane 12 folder</span></div>
       <div class="row"><input id="setXp" spellcheck="false" placeholder="e.g. C:\X-Plane 12">
@@ -259,7 +259,7 @@
     <p class="hint" id="delTiles"></p>
     <label class="chk"><input type="checkbox" id="delOutput" checked> <span id="delOutputTxt"></span></label>
     <label class="chk"><input type="checkbox" id="delCache"> <span id="delCacheTxt"></span></label>
-    <p class="hint" id="delNote">Deleted tiles disappear from X-Plane too (the pack is a link to ForestStudio's data folder)
+    <p class="hint" id="delNote">Deleted tiles disappear from X-Plane too (the packs are links to ForestStudio's data folder)
       and show X-World / default forests again after restarting X-Plane. Downloaded data is fetched again
       automatically if you rebuild. This can't be undone.</p>
     <div id="delMsg" class="msg"></div>

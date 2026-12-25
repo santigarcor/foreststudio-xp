@@ -6,8 +6,8 @@ the region's name, which also names its forest types (config/rules/<name>.toml),
 and its ecoregion cut-out.
 
 The map offers every tile of every region; each tile is built with the forest types of ONE region,
-its owner (`owner`): the region whose Geofabrik outline covers most of the tile. All built tiles go
-into one X-Plane pack (paths.PACK_NAME).
+its owner (`owner`): the region whose Geofabrik outline covers most of the tile. A built tile
+goes into its continent's X-Plane pack (forest/continents.py), whatever its region.
 """
 
 from __future__ import annotations

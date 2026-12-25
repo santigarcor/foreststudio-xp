@@ -6,6 +6,18 @@ All notable changes to ForestStudio XP are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- One X-Plane pack per continent (`forest_studio_xp_america`, `forest_studio_xp_europe`, …) instead of
+  one for everything, so each fits between layers 3 and 4 of its simHeaven X-World continent. A tile's
+  continent depends only on its position, and matches X-World's own split.
+- The Tiles tab lists each pack and warns when it is disabled in `scenery_packs.ini`, below X-World's
+  trees, or above X-World's VFR landmarks.
+
+### Removed
+- Moving tiles and links from older pack layouts (`forest_<region>`, `forest_studio_xp`). Tiles built
+  with 0.1.x stay in `out/forest_studio_xp` and aren't used: remove that link from Custom Scenery and
+  build the tiles again.
+
 ## [0.1.1] - 2026-12-10
 
 ### Fixed

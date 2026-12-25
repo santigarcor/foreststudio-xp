@@ -76,7 +76,6 @@ class Api:
         from forest import jobs, migrate
 
         self.migration = migrate.run()   # one-time: old in-repo cache/out/settings -> ~/.foreststudio
-        self.migration += migrate.run_packs()   # one-time: per-region packs -> the one pack
         from forest.fetch import osm_tiles
         self.migration += osm_tiles.ensure_all()   # tile lists for OSM files downloaded by older versions
         self.job = Job()
@@ -260,13 +259,14 @@ class Api:
 
     def tile_status(self, profile: str = "") -> dict:
         """Every tile of every region: its region (whose forest types build it), land / data
-        cached / built / installed (= built and the pack is linked into X-Plane), the last
+        cached / built / installed (= built and its continent's pack is linked into X-Plane), the last
         build's stats and, for built tiles, why they're outdated compared with `profile` + the
         region's current forest types + the downloaded data."""
         from forest import regions
         from forest.build import Settings, outdated_reasons, settings_fingerprint
+        from forest.continents import continent
         from forest.pack import pack_status
-        from forest.paths import dsf_path, studio_path
+        from forest.paths import dsf_path, pack_name, studio_path
 
         fps: dict[str, str | None] = {}
 
@@ -280,7 +280,7 @@ class Api:
 
         xp = self.cfg.xplane_root
         gs = xp / "Global Scenery" / "X-Plane 12 Global Scenery" / "Earth nav data"
-        linked = pack_status()["installed"]
+        linked = set(pack_status()["linked"])
         out: dict[str, dict] = {}
         covered = regions.covered_tiles()
         for name, region in regions.owners().items():
@@ -294,7 +294,8 @@ class Api:
                 "osm": t.name in covered,   # in a downloaded OSM file's tile list (else not buildable)
                 "cached": (c / "worldcover.tif").exists() and (c / "osm.json").exists(),
                 "built": built,
-                "installed": built and linked,
+                "installed": built and continent(t) in linked,
+                "pack": pack_name(continent(t)),
             }
             j = None
             if stats.exists():
@@ -312,24 +313,24 @@ class Api:
             out[t.name] = s
         return out
 
-    # ---------- X-Plane pack (one linked folder) ----------
+    # ---------- X-Plane packs (one linked folder per continent) ----------
     def pack_status(self) -> dict:
         from forest.pack import pack_status
         return pack_status()
 
     def install_pack(self) -> dict:
-        from forest.pack import link_pack
+        from forest.pack import install
         if self.job.running:
             return {"ok": False, "message": "a build is running; wait for it to finish"}
         try:
-            return link_pack()
+            return install()
         except (OSError, RuntimeError) as exc:
             return {"ok": False, "message": str(exc)}
 
     def uninstall_pack(self) -> dict:
-        from forest.pack import unlink_pack
+        from forest.pack import uninstall
         try:
-            return unlink_pack()
+            return uninstall()
         except (OSError, RuntimeError) as exc:
             return {"ok": False, "message": str(exc)}
 
@@ -423,12 +424,15 @@ class Api:
                     res[kind]["mb"] += sum(fsutil.size_mb(q) for q in paths)
         for v in res.values():
             v["mb"] = round(v["mb"], 1)
-        return {"ok": True, "tiles": len(ts), "pack_linked": self.pack_status()["installed"], **res}
+        from forest.continents import continent
+        packs = set(self.pack_status()["linked"])
+        linked = any(continent(t) in packs for t in ts)
+        return {"ok": True, "tiles": len(ts), "pack_linked": linked, **res}
 
     def delete_tiles(self, tiles: list[str], kinds: list[str]) -> dict:
-        """Delete built tiles ('output': the .dsf in the pack + the app's files) and/or their
+        """Delete built tiles ('output': the .dsf in its pack + the app's files) and/or their
         downloaded data ('cache'). Only touches the data folder's out/ and cache/tiles/;
-        the X-Plane side is just a link to out/, so a deleted tile disappears there too."""
+        the X-Plane side is just links to out/, so a deleted tile disappears there too."""
         import shutil
 
         from forest.paths import dsf_path
@@ -495,7 +499,7 @@ class Api:
                    + math.ceil(len(ts) / w) * avg["build_s"] * (1 + 0.15 * (w - 1)))
         cache_mb = len(need_rasters) * avg["raster_mb"] + len(need_osm) * avg["osm_mb"]
         out_mb = len(new_out) * (avg["dsf_mb"] + avg["out_extra_mb"])
-        inst_mb = 0  # the pack is linked into X-Plane as one folder: no copies
+        inst_mb = 0  # packs are linked into X-Plane as folders: no copies
 
         def free_gb(p: Path) -> float | None:
             try:
@@ -532,7 +536,7 @@ class Api:
 
     def start_build(self, tiles: list[str], profile: str, workers: int = 0) -> dict:
         """Build tiles of any regions together: each with its own region's forest types
-        (regions.owner). Every built tile goes into the one linked pack, so it's in X-Plane at once."""
+        (regions.owner). A tile built into an installed pack is in X-Plane at once."""
         from forest import regions
         if self.job.running:
             return {"ok": False, "error": "a build is already running"}

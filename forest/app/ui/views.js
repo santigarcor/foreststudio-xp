@@ -596,7 +596,7 @@ async function applyDataFolder() {
   if (!dataPlan) return;
   const what = dataPlan.has_data ? `Switch ForestStudio to the data in\n${dataPlan.target}?`
     : `Move your data (${dataPlan.size_gb} GB) to\n${dataPlan.target}?`;
-  if (!confirm(`${what}\n\nThe X-Plane pack link is updated too. ForestStudio restarts afterwards.`)) return;
+  if (!confirm(`${what}\n\nThe X-Plane pack links are updated too. ForestStudio restarts afterwards.`)) return;
   const r = await busy($("#dataApply"), dataPlan.has_data ? "Switching…" : "Moving…",
     () => api().change_data_folder($("#dataFolder").value));
   if (!r.ok) { msg("#dataMsg", r.error, true); return; }

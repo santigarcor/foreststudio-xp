@@ -1,11 +1,8 @@
 """Where build results live.
 
-out/forest_studio_xp/                ← THE X-Plane pack (one folder for every region's tiles,
-    Earth nav data/<10° folder>/<tile>.dsf       linked into Custom Scenery; only what X-Plane needs)
+out/forest_studio_xp_<continent>/    ← the X-Plane packs, one per continent (forest/continents.py),
+    Earth nav data/<10° folder>/<tile>.dsf       each linked into Custom Scenery; only what X-Plane needs
 out/studio/<tile>.<ext>              ← the app's own files: overlay/preview PNG, stats, DSF text
-
-Before 2026-11-23 every region had its own pack (out/forest_<region>, out/studio_<region>);
-migrate.run_packs() merges those into these folders.
 """
 
 from __future__ import annotations
@@ -13,17 +10,31 @@ from __future__ import annotations
 from pathlib import Path
 
 from forest import config
+from forest.continents import LABELS, continent
 from forest.tiles import Tile
 
-PACK_NAME = "forest_studio_xp"
+PACK_PREFIX = "forest_studio_xp_"
 
 
-def pack_root() -> Path:
-    return config.OUT_ROOT / PACK_NAME
+def pack_name(cont: str) -> str:
+    """The continent's pack folder, also its name in X-Plane (forest_studio_xp_america)."""
+    if cont not in LABELS:
+        raise ValueError(f"unknown continent {cont!r}")
+    return PACK_PREFIX + cont
+
+
+def pack_root(cont: str) -> Path:
+    return config.OUT_ROOT / pack_name(cont)
+
+
+def built_dsfs(cont: str | None = None) -> list[Path]:
+    """Every built tile's .dsf (of one continent's pack), without unfinished compiles."""
+    return sorted(p for c in ([cont] if cont else LABELS)
+                  for p in pack_root(c).glob("Earth nav data/*/*.dsf") if not p.name.endswith(".building.dsf"))
 
 
 def dsf_path(tile: Tile) -> Path:
-    return pack_root() / "Earth nav data" / tile.folder / f"{tile.name}.dsf"
+    return pack_root(continent(tile)) / "Earth nav data" / tile.folder / f"{tile.name}.dsf"
 
 
 def studio_dir() -> Path:
@@ -38,10 +49,3 @@ def studio_path(tile: Tile, suffix: str) -> Path:
 def studio_files(tile: Tile) -> list[Path]:
     d = studio_dir()
     return [p for p in d.glob(f"{tile.name}.*") if p.is_file()] if d.exists() else []
-
-
-def legacy_packs() -> list[Path]:
-    """Old per-region pack folders (out/forest_<region>) still in the data folder."""
-    out = config.OUT_ROOT
-    return sorted(p for p in out.glob("forest_*") if p.is_dir() and p.name != PACK_NAME
-                  and p.name != "forest_poc") if out.exists() else []

@@ -15,9 +15,8 @@ file is the authoritative summary; keep both up to date when something important
 ## Hard rules (from the project owner — always follow)
 
 1. **Never modify installed X-Plane scenery or libraries** (simHeaven, airports, Global Scenery,
-   default libraries…). ForestStudio only *reads* the X-Plane install. The one thing it creates
-   there is its own folder link `Custom Scenery/forest_studio_xp` (a directory junction; an older
-   `forest_<region>` link re-pointed at the pack keeps its name).
+   default libraries…). ForestStudio only *reads* the X-Plane install. The only things it creates
+   there are its own folder links `Custom Scenery/forest_studio_xp_<continent>` (directory junctions).
 2. **`scenery_packs.ini`**: change it only when the user asks. Back it up first
    (`~/.foreststudio/cache/backups/scenery_packs.ini.<timestamp>`) unless the user explicitly says not to.
 3. **Colombia uses evergreen forest assets only** (no `EXPORT_SEASON` variants, no `SEASONAL`
@@ -93,7 +92,7 @@ folder, refused as a data folder.
   `macos/DSFTool` (universal x86-64 + arm64), `linux/DSFTool` (x86-64). `config.PLATFORM_DIR` picks
   one; git keeps them executable (100755) and `config._ensure_executable` re-adds +x if a zip lost it.
   No DSFTool setting in the UI (a hand-set `[tools] dsftool` in local.toml still wins if it exists).
-- macOS/Linux: the pack link is a **symlink** (`pack.make_link` / `remove_link`; junction on
+- macOS/Linux: the pack links are **symlinks** (`pack.make_link` / `remove_link`; junction on
   Windows); X-Plane detection also looks in `~/.local/share/Steam`, `/Applications/X-Plane 12`.
   Not tested on real Macs/Linux yet, only in CI.
 - User README: `README.md` (install, first run, scenery order, views, credits). Keep it in sync with
@@ -114,12 +113,11 @@ that changes lives in `config.DATA_ROOT` (`%USERPROFILE%/.foreststudio`):
 | `config/profiles/*.toml`, `config/rules/*.toml` | the user's profiles / forest types; missing files are copied from the repo defaults on first use (`config.ensure_user_config`, never overwrites) |
 | `config/catalog_xp12.json` | forest catalog generated from this X-Plane |
 | `cache/` | `tiles/<tile>/`, `osm/` (country .pbf + `<pbf>.json` meta + `<pbf>.tiles.json` tile list), `ecoregions/`, `jobs/`, `history.jsonl`, `backups/`, `decoded/` |
-| `out/` | `forest_studio_xp/` (THE pack, every region's tiles, junction target) and `studio/` (overlays, stats) |
+| `out/` | `forest_studio_xp_<continent>/` (one pack per continent, junction targets) and `studio/` (overlays, stats) |
 
 Use `config.CACHE_ROOT / OUT_ROOT / USER_CONFIG / profile_path() / rules_path()`; never write under
 `REPO_ROOT`. `forest/migrate.py` moves the old in-repo `cache/`, `out/`, `config/local.toml` and
-catalog into the data folder on start (app and CLI), never overwriting, and re-points our own
-`Custom Scenery/forest_<region>` junction. Done on this PC 2026-11-21 (3.0 GB, 34 tiles).
+catalog into the data folder on start (app and CLI), never overwriting. Done on this PC 2026-11-21 (3.0 GB, 34 tiles).
 
 Changing it: `config.resolve_data_root()` = `FORESTSTUDIO_HOME` (locks the setting) > the folder named
 in `~/.foreststudio/location.toml` (written by Settings; the only file left in the default folder) >
@@ -138,7 +136,7 @@ CLI (the same `forest/tasks.py` functions the app's workers run; handy for debug
 | `forest data osm [--update] [--force]` | Download / update the Geofabrik country file (only if the server's is newer), then re-extract every tile that has `osm.json` |
 | `forest data ecoregions [--region x] [--update]` | Download the RESOLVE zip and make the region's cut-out |
 | `forest data region --region x` | Everything a newly added region needs: OSM file, ecoregions zip, cut-out (+ re-extract covered tiles) |
-| `forest build --tile +06-076 --profile medium --compile [--region x] [--keep-text] [--install]` | Build one tile with its owner region's forest types (`--region` overrides); `--install` ensures the pack link exists |
+| `forest build --tile +06-076 --profile medium --compile [--region x] [--keep-text] [--install]` | Build one tile with its owner region's forest types (`--region` overrides); `--install` ensures its pack's link exists |
 | `forest decode <file.dsf> [--label x]` | DSF → text into `<data>/cache/decoded/` (debug) |
 | `forest poc …` | Phase-0 proof of concept (three test squares near SKRG) |
 | `forest app` | Open the desktop app |
@@ -151,8 +149,7 @@ CLI (the same `forest/tasks.py` functions the app's workers run; handy for debug
 forest/
   config.py        data-folder paths, local.toml load/save, X-Plane & DSFTool auto-detect + validation;
                    toml_str() = the only way to write a TOML string (json-escaped + DEL; also settings.py)
-  migrate.py       one-time moves: old in-repo data → ~/.foreststudio; run_packs(): per-region
-                   packs → the one pack (+ junction re-point)
+  migrate.py       one-time move: old in-repo data → ~/.foreststudio
   datafolder.py    Settings → Data folder: check / move / switch, re-point links, location.toml
   credits.py       data + software credits (Settings → About) and the pack's CREDITS.txt
   regions.py       Region files (config/regions/<name>.toml): label, bounds (map tiles), ecoregion
@@ -161,8 +158,10 @@ forest/
                    add_from_geofabrik / remove; osm_sources(tile) = every downloaded extract covering it
   tiles.py         Tile (1°×1°, name "+06-076", 10° folder "+00-080"), Grid (north-up raster)
                    Tile.cache creates the folder (write); Tile.cache_path never does (read/check)
-  paths.py         <data>/out/forest_studio_xp/Earth nav data/…/<tile>.dsf (the one pack) vs
-                   out/studio/<tile>.{txt,stats.json,overlay.png,preview.png}; legacy_packs()
+  continents.py    continent(tile): africa|america|antarctica|asia|europe|oceania, from the tile's
+                   position only (picks its pack)
+  paths.py         <data>/out/forest_studio_xp_<continent>/Earth nav data/…/<tile>.dsf vs
+                   out/studio/<tile>.{txt,stats.json,overlay.png,preview.png}; built_dsfs()
   fetch/
     sources.py     country-wide files: Geofabrik .pbf + RESOLVE zip — download (.part → rename,
                    `<file>.json` meta: server date/size/downloaded), status, check_update (HEAD)
@@ -198,7 +197,7 @@ forest/
   dsf/text.py      DSFTool text writer (OverlayTile, ForestPolygon, season rasters)
   assets/catalog.py  X-Plane forest catalog (seasons, spacing → trees/km², triangles, species)
   xplane/          library.txt and .for parsers (skip mesh data, count triangles)
-  pack.py          install/uninstall the region pack as ONE directory junction
+  pack.py          install/uninstall the packs (one directory junction each), scenery-order check
   jobs.py          saved build jobs (Build queue view): steps, timings, results, logs
   history.py       measured seconds/MB/peak RAM per step → estimates
   resources.py     parallel builds = min(physical cores − 1, (free RAM − 2 GB) / peak GB, 8)
@@ -314,23 +313,29 @@ tests/                              pytest suite (sandboxed)
 
 ### Install model
 
-- **One pack for every region** (since 2026-11-23): `~/.foreststudio/out/forest_studio_xp` is linked into
-  X-Plane as **one directory junction** `Custom Scenery/forest_studio_xp` (like OrthoStudio; a symlink on
-  macOS/Linux). No admin rights needed. Every built tile (any region) is in X-Plane immediately; uninstall
-  removes only the junction. `pack.our_links()` = every `forest_*` junction pointing at the pack, so an
-  older link name counts as installed.
-- **Migration** (`migrate.run_packs`, app and CLI start): old `out/forest_<region>` / `studio_<region>`
-  are merged into the pack (a tile in two packs keeps the newer build); our X-Plane link to an old pack is
-  **re-pointed at the new pack under its old name** (the one listed first in `scenery_packs.ini`), so it
-  keeps its place in the scenery order without editing the ini; other old links are removed (X-Plane
-  would show the tiles twice). The owner's `forest_colombia` link becomes this. Verified on a scratch copy
-  with a fake X-Plane folder (Colombia + Panama + Luxembourg packs → one, ini untouched). File symlinks are not possible on
-  this PC (need Developer Mode/admin); hard links were used briefly and replaced by the junction.
+- **One pack per continent** (since 2026-12-25): `~/.foreststudio/out/forest_studio_xp_<continent>` is
+  linked into X-Plane as **one directory junction** of the same name in `Custom Scenery` (like OrthoStudio;
+  a symlink on macOS/Linux). No admin rights needed. Why: X-World ships one block of layers (1–8) per
+  continent and its manual lists them block after block; our pack belongs between layers 3 and 4, which
+  a single pack can only be for one continent.
+- `continents.continent(tile)` depends **only on the tile's position**, never on regions, so a tile can't
+  change packs and is in exactly one. Checked against the installed X-World: America 5,218/5,218 tiles,
+  Europe 1,671/1,675 (the 4: Tunisia, Syria, Iraq edges); other borders follow Geofabrik's continents
+  (Asia, Africa and Oceania not compared with X-World, not installed here).
+- **Install packs** links every pack that has built tiles; a tile built into a linked pack is in X-Plane
+  immediately. The first tile on a new continent needs Install packs again (deliberate: X-Plane puts a new
+  pack at the top of the ini, above the airports, so the user must place it). Uninstall removes only the
+  junctions with our exact names that point at our folders.
+- `pack.order_problem` (Tiles tab warnings, ini only read): `trees` = below an enabled X-World layer
+  4/6/7 of the same continent; `vfr` = above its `1-vfr`.
+- No migration from older layouts (`forest_<region>`, `forest_studio_xp`; owner's decision: the app wasn't
+  announced yet). File symlinks are not possible on this PC (need Developer Mode/admin).
 - An existing *real* pack folder is absorbed: tiles only in X-Plane move into the project,
   duplicates are removed, anything that isn't a `.dsf` (or our `CREDITS.txt`) makes it refuse.
-- **Scenery order** (owner's ini): the pack (still named `forest_colombia` there) sits **below** hand-made airport/city packs
-  (they have their own trees our exclusion would delete) and **above** simHeaven
-  `X-World_America-4-extras` and `7-forests`, so on built tiles our tile-wide exclusion hides
+- **Scenery order**: each pack sits **below** hand-made airport/city packs (they have their own trees our
+  exclusion would delete) and its continent's X-World `1-vfr` (its `exclude_for` boxes keep our trees off
+  the landmarks; layers 2 and 3 have no forests), and **above** that continent's `4-extras`, `6-scenery`
+  and `7-forests`, so on built tiles our tile-wide exclusion hides
   X-World's forests, random trees, hedges and `osm_tree`; unbuilt tiles keep X-World's forests
   (7-forests stays **enabled**). Expect style seams at 1° borders.
 - New tiles need an X-Plane restart; rebuilt tiles show with Developer → Reload Scenery.
@@ -398,7 +403,7 @@ old records without them load as builds. Only one job (build or download) runs a
   town trees) with legend. **The map updates as each tile finishes** during a job (`poll()` →
   `refreshFinished`: overlay + status colours + Tile info, one `refreshStatus()` per batch of newly
   finished tiles; selection kept), not only when the whole job ends; sidebar tabs:
-  - **Tiles**: selection, **X-Plane pack** (Install/Uninstall pack, ini warnings), Build with
+  - **Tiles**: selection, **X-Plane packs** (a row per continent, Install/Uninstall packs, ini and order warnings), Build with
     "Builds at the same time: Auto (N)/1…max", time & disk **estimate** (from `history.jsonl`
     medians), confirmation for ≥10 tiles or >30 min, Delete selected tiles (built tiles and/or
     downloaded data), Tile info (whose forest types + "Edit …'s forest types", status, last build
@@ -491,7 +496,7 @@ keeps its old box so tiles stay identical), `osm_url` (Geofabrik `.osm.pbf`), `e
 (Colombia true: rule 3; false lets rules and builds use seasonal types), optional `tiles = [...]`
 (only these tiles of the bounds) and `geofabrik_id`. Shipped files in `<code>/config/regions/`
 (only Colombia), the user's in `<data>/config/regions/` (same name wins). The tile cache
-(`cache/tiles/`) and the pack (`out/forest_studio_xp`, `out/studio`) are shared by all regions.
+(`cache/tiles/`) and the packs (`out/forest_studio_xp_<continent>`, `out/studio`) are shared by all regions.
 
 - **Adding a region** (Data → Regions): downloads Geofabrik's `index-v1.json` (3.4 MB, on request)
   and writes `<data>/config/regions/<id>.toml` with the tiles the extract's outline touches,
@@ -528,7 +533,7 @@ keeps its old box so tiles stay identical), `osm_url` (Geofabrik `.osm.pbf`), `e
   +49+006 (seasonal temperate types, conifer plantations from OSM `leaf_type=needleleaved`),
   border +07-078 from both files (Panama adds 1,083 features, 138 shared written once); Colombia
   +10-076 / +06-076 byte-identical.
-- Not done yet: per-region scenery-order advice (X-World packs differ per continent), regions
+- Not done yet: regions
   crossing ±180°, very large extracts (a continent: one osm.json pass reads the whole file).
 
 ## Rules file (`config/rules/colombia.toml`)
@@ -576,7 +581,7 @@ frame limiter off: ~100 fps at 27M, 90–100 fps at 35M / 0.75, which the owner 
   plantation matching, biomes, exclusions & coverage, settings validation/round-trips, catalog
   parsing (synthetic library + .for), **one-pass OSM extraction (real pyosmium on a tiny .osm)**,
   jobs lifecycle, config detection/save, resources/history, hidden processes, disk usage and safe
-  deletion, pack link/unlink/absorb (junction or symlink), data-folder move/switch, migration,
+  deletion, continents, pack link/unlink/absorb (junction or symlink), scenery-order check, data-folder move/switch, migration,
   country-file download (local HTTP server) / update check, download jobs, outdated detection,
   pack credits.
 - Integration (`-m integration`): the real pipeline on a synthetic tile (WorldCover/Hansen
@@ -599,7 +604,7 @@ frame limiter off: ~100 fps at 27M, 90–100 fps at 35M / 0.75, which the owner 
 ## Conventions
 
 - Keep the X-Plane pack folder clean (only `.dsf` + our `CREDITS.txt`, which the data licenses
-  require; written on every compile and on Install pack); app files go to `<data>/out/studio/`.
+  require; written on every compile and on Install packs); app files go to `<data>/out/studio/`.
 - New per-tile data → `Tile.cache` (write) / `Tile.cache_path` (read). Bump `osm_pbf.VERSION` (now 8: [lon, lat] layout; 7: bare land, car parks, landfills)
   when extracted OSM features change.
 - Record measurements with `history.record(...)` so estimates stay accurate.

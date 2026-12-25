@@ -1,7 +1,5 @@
 """Old in-repository data moves to the data folder once, without overwriting anything."""
 
-import os
-
 from forest import config, migrate
 
 
@@ -9,8 +7,8 @@ def _old_layout(repo):
     (repo / "cache" / "tiles" / "+06-076").mkdir(parents=True)
     (repo / "cache" / "tiles" / "+06-076" / "osm.json").write_text("{}")
     (repo / "cache" / "history.jsonl").write_text("old\n")
-    (repo / "out" / "forest_colombia" / "Earth nav data" / "+00-080").mkdir(parents=True)
-    (repo / "out" / "forest_colombia" / "Earth nav data" / "+00-080" / "+06-076.dsf").write_bytes(b"dsf")
+    (repo / "out" / "forest_studio_xp_america" / "Earth nav data" / "+00-080").mkdir(parents=True)
+    (repo / "out" / "forest_studio_xp_america" / "Earth nav data" / "+00-080" / "+06-076.dsf").write_bytes(b"dsf")
 
 
 def test_moves_old_data_and_keeps_existing(sandbox):
@@ -24,7 +22,7 @@ def test_moves_old_data_and_keeps_existing(sandbox):
     notes = migrate.run()
 
     assert (sandbox.cache / "tiles" / "+06-076" / "osm.json").exists()
-    assert (sandbox.out / "forest_colombia" / "Earth nav data" / "+00-080" / "+06-076.dsf").read_bytes() == b"dsf"
+    assert (sandbox.out / "forest_studio_xp_america" / "Earth nav data" / "+00-080" / "+06-076.dsf").read_bytes() == b"dsf"
     assert (sandbox.root / "config" / "local.toml").read_text().startswith("[xplane]")
     assert (sandbox.cache / "history.jsonl").read_text() == "new\n"       # never overwritten
     assert (repo / "cache" / "history.jsonl").exists()                     # old copy left, reported
@@ -44,14 +42,3 @@ def test_default_profiles_are_seeded_not_overwritten(sandbox):
     (sandbox.repo / "config" / "profiles" / "low.toml").write_text("grid_cells = 3000\n")
     assert config.profile_path("medium").read_text() == "grid_cells = 6000\n"   # copied
     assert mine.read_text() == "grid_cells = 1\n"                                # user's kept
-
-
-def test_xplane_link_is_repointed(sandbox):
-    from forest import pack
-
-    _old_layout(sandbox.repo)
-    link = sandbox.xplane / "Custom Scenery" / "forest_colombia"
-    pack.make_link(sandbox.repo / "out" / "forest_colombia", link)
-    migrate.run()
-    assert os.path.realpath(link).lower() == str((sandbox.out / "forest_colombia").resolve()).lower()
-    assert (link / "Earth nav data" / "+00-080" / "+06-076.dsf").exists()

@@ -1,7 +1,7 @@
 """How much disk ForestStudio uses, by category, and safe clean-up actions.
 
-Everything lives in the data folder (~/.foreststudio: cache/ and out/). The X-Plane side is only a
-folder link to out/forest_studio_xp, so it takes no space of its own.
+Everything lives in the data folder (~/.foreststudio: cache/ and out/). The X-Plane side is only
+folder links to out/forest_studio_xp_<continent>, so it takes no space of its own.
 """
 
 from __future__ import annotations
@@ -37,18 +37,22 @@ def _leftovers() -> list[Path]:
     if OUT.exists():
         out += list(OUT.glob("studio/*.txt"))
         out += list(OUT.glob("studio/*.raw"))
-        out += list(OUT.glob("forest_*/Earth nav data/*/*.building.dsf"))
+        out += list(OUT.glob("forest_studio_xp_*/Earth nav data/*/*.building.dsf"))
     return out
 
 
 def _unbuilt_tile_data() -> list[Path]:
-    """Downloaded data of tiles that have no built .dsf in the pack."""
-    built = {p.stem for p in OUT.glob("forest_*/Earth nav data/*/*.dsf")} if OUT.exists() else set()
+    """Downloaded data of tiles that have no built .dsf in any pack."""
+    from forest.paths import built_dsfs
+
+    built = {p.stem for p in built_dsfs()}
     tiles = CACHE / "tiles"
     return [p for p in tiles.iterdir() if p.is_dir() and p.name not in built] if tiles.exists() else []
 
 
 def usage() -> dict:
+    from forest.paths import built_dsfs
+
     tiles_dir = CACHE / "tiles"
     tile_dirs = [p for p in tiles_dir.iterdir() if p.is_dir()] if tiles_dir.exists() else []
     rasters = osm = elev = 0
@@ -78,8 +82,8 @@ def usage() -> dict:
          "detail": "RESOLVE Ecoregions 2017 download + each region's cut-out", "path": str(CACHE / "ecoregions")},
         {"key": "climate", "label": "Climate map", "mb": _mb(size_bytes(CACHE / "climate")),
          "detail": "Köppen-Geiger 1 km (present day), picks tree types by climate", "path": str(CACHE / "climate")},
-        {"key": "built", "label": "Built tiles (the X-Plane pack)", "mb": _mb(sum(size_bytes(p) for p in OUT.glob("forest_*"))),
-         "detail": f"{len(list(OUT.glob('forest_*/Earth nav data/*/*.dsf')))} .dsf tiles; X-Plane sees them through a link (no copy)",
+        {"key": "built", "label": "Built tiles (the X-Plane packs)", "mb": _mb(sum(size_bytes(p) for p in OUT.glob("forest_studio_xp_*"))),
+         "detail": f"{len(built_dsfs())} .dsf tiles; X-Plane sees them through links (no copy)",
          "path": str(OUT)},
         {"key": "studio", "label": "App files (overlays, previews, stats)", "mb": _mb(sum(size_bytes(p) for p in OUT.glob("studio*"))),
          "detail": "what the map overlay and Tile info show", "path": str(OUT)},

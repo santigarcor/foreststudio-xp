@@ -86,7 +86,7 @@ def _run(cmd: list[str], measured: dict | None = None) -> int:
 def main(argv: list[str] | None = None) -> int:
     from forest import migrate
     from forest.fetch import osm_tiles
-    for note in migrate.run() + migrate.run_packs() + osm_tiles.ensure_all():   # old layouts / OSM tile lists
+    for note in migrate.run() + osm_tiles.ensure_all():   # old layout / OSM tile lists
         print(f"[migrate] {note}", flush=True)
     p = argparse.ArgumentParser(prog="forest")
     sub = p.add_subparsers(required=True)
@@ -124,7 +124,7 @@ def main(argv: list[str] | None = None) -> int:
                    help="whose forest types (config/rules/<name>.toml); default: the tile's own region")
     c.add_argument("--compile", action="store_true", help="run DSFTool --text2dsf")
     c.add_argument("--install", action="store_true",
-                   help="also make sure the pack is linked into Custom Scenery")
+                   help="also make sure the tile's pack is linked into Custom Scenery")
     c.add_argument("--keep-text", action="store_true", help="keep the DSF text file after compiling")
     c.set_defaults(func=cmd_build)
 

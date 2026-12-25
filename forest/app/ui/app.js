@@ -276,25 +276,34 @@ async function openDelete() {
 }
 
 let packLinked = false;
+// One pack per continent: a row each, with what is wrong with it (if anything).
 async function refreshPack() {
-  const p = await api().pack_status();
-  packLinked = p.installed;
+  const st = await api().pack_status();
+  packLinked = st.installed;
   const box = $("#packBox"); box.innerHTML = "";
-  const state = p.installed ? "Installed — linked into X-Plane"
-    : p.real_folder ? "An old copied pack folder is in X-Plane (Install converts it to a link)"
-    : p.linked_elsewhere ? "Linked to a different folder (Install fixes it)" : "Not installed";
-  box.append(el("div", {}, el("b", {}, p.pack), ` · ${state}`),
-    el("div", { class: "hint" }, `${p.tiles.length} built tile(s) of all your regions in one pack. X-Plane folder: ${p.link}`));
-  if (p.installed && p.pack !== "forest_studio_xp")
-    box.append(el("div", { class: "hint" }, `It keeps its older name ${p.pack} so it stays at the same place in `
-      + "your scenery order; it now holds every region's tiles."));
-  if (p.installed && !p.in_ini)
-    box.append(el("div", { class: "warn" }, p.ini_disabled
-      ? "The pack is disabled in scenery_packs.ini — enable it there."
-      : "X-Plane doesn't list this pack yet: it will add it at the top of scenery_packs.ini on next start; "
-        + "move it below your airport/city sceneries and above X-World extras."));
-  $("#packInstall").disabled = p.installed;
-  $("#packUninstall").disabled = !p.installed;
+  if (!st.packs.length) box.append(el("div", { class: "hint" }, "No built tiles yet. Each continent you build in gets its own pack."));
+  for (const p of st.packs) {
+    const state = p.installed ? "installed" : p.real_folder ? "a copied folder is in X-Plane (Install converts it to a link)"
+      : p.linked_elsewhere ? "linked to a different folder (Install fixes it)" : "not installed";
+    box.append(el("div", { title: p.link }, el("b", {}, p.label), ` · ${p.tiles.length} built tile(s) · ${state}`),
+      el("div", { class: "hint" }, p.pack));
+    const warn = packWarning(p);
+    if (warn) box.append(el("div", { class: "warn" }, warn));
+  }
+  $("#packInstall").disabled = !st.packs.some(p => p.tiles.length && !p.installed);
+  $("#packUninstall").disabled = !st.linked.length;
+}
+
+function packWarning(p) {
+  if (!p.installed) return "";
+  if (p.ini_disabled) return `${p.pack} is disabled in scenery_packs.ini, so X-Plane doesn't show its tiles. Enable it there.`;
+  if (!p.in_ini) return `X-Plane doesn't list ${p.pack} yet: it adds it at the top of scenery_packs.ini on its next start. `
+    + `Then move it below your airport and city sceneries and, with X-World ${p.label}, between its layers 3-details and 4-extras.`;
+  if (p.order === "trees") return `${p.pack} is below X-World ${p.label}'s trees in scenery_packs.ini, so both show. `
+    + "Move it between X-World's 3-details and 4-extras.";
+  if (p.order === "vfr") return `${p.pack} is above X-World ${p.label}'s 1-vfr in scenery_packs.ini, so trees can grow into its landmarks. `
+    + "Move it between X-World's 3-details and 4-extras.";
+  return "";
 }
 
 async function refreshWorkers() {
@@ -325,7 +334,7 @@ function updateEstimate() {
     lastEstimate = e;
     const disk = e.cache_mb + e.out_mb;
     const lowP = e.free_gb_project != null && (e.cache_mb + e.out_mb) / 1000 > e.free_gb_project * 0.9;
-    const lowX = false;  // nothing is copied into X-Plane: the pack is a link
+    const lowX = false;  // nothing is copied into X-Plane: packs are links
     box.innerHTML = "";
     box.append(
       el("div", {}, el("span", { class: "big" }, `≈ ${fmtDur(e.seconds)}`),
@@ -333,7 +342,7 @@ function updateEstimate() {
       el("div", {}, `${e.download_tiles} tile(s) to download (≈ ${fmtMB(e.cache_mb)} cache)`
         + (e.osm_pass ? " · one OpenStreetMap pass" : " · OSM already up to date")),
       el("div", {}, `Build output ≈ ${fmtMB(e.out_mb)}` + (packLinked
-        ? " · in X-Plane through the linked pack (no extra space)" : " · pack not installed in X-Plane yet")),
+        ? " · in X-Plane through the linked packs (no extra space)" : " · not every pack is installed in X-Plane yet")),
       el("div", { class: lowP || lowX ? "warn" : "" },
         `Free space: project drive ${e.free_gb_project ?? "?"} GB · X-Plane drive ${e.free_gb_xplane ?? "?"} GB`
         + (lowP || lowX ? " — not enough!" : "")),
@@ -348,7 +357,7 @@ async function showTileInfo(name) {
     ["Land tile (base mesh)", s.land], ["Data cached", s.cached],
     ["Built", s.built],
     ["Up to date", !s.built ? false : (s.outdated && s.outdated.length ? "no — " + s.outdated.join("; ") : "yes")],
-    ["In X-Plane", s.installed ? "yes (pack linked)" : (s.built ? "no — pack not installed" : false)]];
+    ["In X-Plane", s.installed ? `yes (${s.pack})` : (s.built ? `no — ${s.pack} not installed` : false)]];
   const info = $("#tileInfo"); info.innerHTML = "";
   info.append(el("div", {}, el("b", {}, name)));
   if (noOsm(s)) info.append(el("p", { class: "warn" }, (s.osm_wait && s.osm_wait.length)
@@ -803,7 +812,7 @@ async function init() {
     msg("#packMsg", r.message, !r.ok); await refreshStatus(); updateEstimate();
   };
   $("#packUninstall").onclick = async () => {
-    if (!confirm("Remove the forest pack from X-Plane? Your built tiles are kept; "
+    if (!confirm("Remove every forest pack from X-Plane? Your built tiles are kept; "
       + "X-Plane shows X-World / default forests again after a restart.")) return;
     const r = await api().uninstall_pack();
     msg("#packMsg", r.message, !r.ok); await refreshStatus(); updateEstimate();

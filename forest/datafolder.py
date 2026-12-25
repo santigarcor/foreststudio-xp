@@ -103,16 +103,16 @@ def check(folder: str) -> dict:
 
 
 def _links_into(out_dir: Path) -> list[tuple[Path, str]]:
-    """ForestStudio's own X-Plane links (Custom Scenery/forest_*) pointing into out_dir, each with
-    the name of the folder it points at (a link may be named forest_colombia but point at
-    forest_studio_xp)."""
+    """ForestStudio's own X-Plane links (Custom Scenery/forest_studio_xp_<continent>) pointing into
+    out_dir, each with the name of the folder it points at."""
     from forest import pack
+    from forest.paths import PACK_PREFIX
 
     found = []
     try:
         cs = config.load().custom_scenery
         old = out_dir.resolve()
-        for link in cs.glob("forest_*"):
+        for link in cs.glob(f"{PACK_PREFIX}*"):
             if not pack._is_junction(link):
                 continue
             try:
@@ -127,12 +127,13 @@ def _links_into(out_dir: Path) -> list[tuple[Path, str]]:
 
 
 def repoint_links(links: list[tuple[Path, str]], new_out: Path) -> list[str]:
-    """Point each forest_* junction at the same folder in new_out. Only our own forest_* links."""
+    """Point each of our links at the same folder in new_out."""
     from forest import pack
+    from forest.paths import PACK_PREFIX
 
     notes = []
     for link, name in links:
-        if not link.name.startswith("forest_"):
+        if not link.name.startswith(PACK_PREFIX):
             continue
         target = new_out / name
         if not target.is_dir():
