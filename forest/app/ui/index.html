@@ -32,7 +32,8 @@
       <select id="goRegion" title="Move the map to one of your regions"></select>
     </div>
     <div class="flegend" id="forestLegend"></div>
-    <div class="legend">
+    <button class="zoomhint hidden" id="zoomHint">Zoom in to see and select tiles</button>
+    <div class="legend" id="tileLegend">
       <span><i class="sw sel"></i>selected</span>
       <span><i class="sw inst"></i>installed</span>
       <span><i class="sw built"></i>built</span>
@@ -51,7 +52,7 @@
 
     <div class="tab on" id="tab-tiles">
       <h3>Selection</h3>
-      <p class="hint">Click tiles on the map to select them (any of your regions, together). Shift-click to add a
+      <p class="hint">Click tiles on the map to select them (any of your regions, together); zoom in if you don't see them. Shift-click to add a
         row of tiles. More countries: Data → Regions.</p>
       <div id="osmWait"></div>
       <div class="row wrap">

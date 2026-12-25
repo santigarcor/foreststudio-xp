@@ -26,9 +26,13 @@ let lastClicked = null;
 let profile = null, profileSaved = null;
 let rules = null;
 const rects = {}, labels = {}, overlays = {};
-let map, baseLayers, logSeq = 0, polling = null;
+let map, tileLayer, baseLayers, logSeq = 0, polling = null;
 
 /* ---------------- map ---------------- */
+/* What the map shows from which zoom on (a tile is about 23 px wide at 5, 45 at 6 and 91 at 7).
+   Further out than TILE_ZOOM tiles are too small to tell apart, so they can't be clicked either. */
+const TILE_ZOOM = 5, OVERLAY_ZOOM = 6, LABEL_ZOOM = 7;
+
 function initMap() {
   map = L.map("map", { zoomSnap: 0.5, worldCopyJump: false });
   fitRegion();
@@ -36,6 +40,7 @@ function initMap() {
   map.createPane("forest");
   map.getPane("forest").style.zIndex = 450;
   map.getPane("forest").style.pointerEvents = "none";
+  tileLayer = L.layerGroup();
   baseLayers = {
     sat: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
       { maxZoom: 18, attribution: "Imagery © Esri, Maxar, Earthstar Geographics" }),
@@ -48,7 +53,9 @@ function initMap() {
     Object.values(baseLayers).forEach(l => map.removeLayer(l));
     baseLayers[b.dataset.b].addTo(map).bringToBack();
   });
-  map.on("zoomend", () => { updateLabels(); Object.keys(rects).forEach(n => rects[n].setStyle(tileStyle(n))); });
+  map.on("zoomend", () => { Object.keys(rects).forEach(n => rects[n].setStyle(tileStyle(n))); updateZoom(); });
+  map.on("moveend", () => refreshOverlays());      // also after a zoom: load the overlays now in view
+  $("#zoomHint").onclick = () => map.setZoom(TILE_ZOOM);
   $("#showOverlay").onchange = () => { refreshOverlays(); renderForestLegend(); };
   $("#overlayOpacity").oninput = () => Object.values(overlays).forEach(o => o.setOpacity(+$("#overlayOpacity").value));
 }
@@ -77,7 +84,7 @@ function fitRegion(name = S.default_region) {
 /* The list of regions changed (added / removed): tiles that no region offers any more go away. */
 function dropTiles(keep) {
   for (const n of Object.keys(rects)) if (!keep[n]) {
-    map.removeLayer(rects[n]); delete rects[n];
+    tileLayer.removeLayer(rects[n]); delete rects[n];
     map.removeLayer(labels[n]); delete labels[n];
     reloadOverlay(n); selected.delete(n);
   }
@@ -120,18 +127,28 @@ function drawTiles() {
   for (const name of Object.keys(status)) {
     const lat = parseInt(name.slice(0, 3), 10), lon = parseInt(name.slice(3), 10);
     if (!rects[name]) {
-      rects[name] = L.rectangle([[lat, lon], [lat + 1, lon + 1]], tileStyle(name)).addTo(map);
+      rects[name] = L.rectangle([[lat, lon], [lat + 1, lon + 1]], tileStyle(name)).addTo(tileLayer);
       rects[name].on("click", (e) => onTileClick(name, e.originalEvent.shiftKey));
       labels[name] = L.marker([lat + 0.5, lon + 0.5], {
         interactive: false, icon: L.divIcon({ className: "tilelabel", html: name, iconSize: [60, 14], iconAnchor: [30, 7] }),
       });
     } else rects[name].setStyle(tileStyle(name));
   }
+  updateZoom();
+}
+
+/* Show or hide everything that depends on the zoom (overlays: refreshOverlays, on moveend). */
+function updateZoom() {
+  const show = map.getZoom() >= TILE_ZOOM;
+  if (show) tileLayer.addTo(map); else map.removeLayer(tileLayer);
+  $("#zoomHint").classList.toggle("hidden", show);
+  $("#tileLegend").classList.toggle("hidden", !show);
   updateLabels();
+  updateForestLegend();
 }
 
 function updateLabels() {
-  const show = map.getZoom() >= 7;
+  const show = map.getZoom() >= LABEL_ZOOM;
   for (const [n, m] of Object.entries(labels)) {
     if (show && ((status[n].land && !noOsm(status[n])) || selected.has(n))) m.addTo(map); else map.removeLayer(m);
   }
@@ -154,21 +171,32 @@ function onTileClick(name, shift) {
 const tname = (lat, lon) => (lat >= 0 ? "+" : "-") + String(Math.abs(lat)).padStart(2, "0")
   + (lon >= 0 ? "+" : "-") + String(Math.abs(lon)).padStart(3, "0");
 
+const overlaysOn = () => $("#showOverlay").checked && map.getZoom() >= OVERLAY_ZOOM;
+const overlayLoading = {};   // tile -> its request, so a map move doesn't load it twice
 async function refreshOverlays() {
-  const show = $("#showOverlay").checked;
-  for (const [n, s] of Object.entries(status)) {
-    if (show && s.built && !overlays[n]) {
+  for (const o of Object.values(overlays)) { if (overlaysOn()) o.addTo(map); else map.removeLayer(o); }
+  if (!overlaysOn()) return;
+  const view = map.getBounds().pad(0.25);          // load only the pictures in or near the view
+  await Promise.all(Object.entries(status).map(async ([n, s]) => {
+    if (!s.built || overlays[n] || overlayLoading[n] || !rects[n] || !view.intersects(rects[n].getBounds())) return;
+    const mine = overlayLoading[n] = {};
+    try {
       const o = await api().get_overlay(n);
-      if (o) overlays[n] = L.imageOverlay(o.url, o.bounds,
-        { opacity: +$("#overlayOpacity").value, interactive: false, pane: "forest" }).addTo(map);
-    }
-    if (overlays[n]) { if (show) overlays[n].addTo(map); else map.removeLayer(overlays[n]); }
-  }
+      if (!o || overlayLoading[n] !== mine) return;     // rebuilt or deleted meanwhile
+      overlays[n] = L.imageOverlay(o.url, o.bounds,
+        { opacity: +$("#overlayOpacity").value, interactive: false, pane: "forest" });
+      if (overlaysOn()) overlays[n].addTo(map);
+    } finally { if (overlayLoading[n] === mine) delete overlayLoading[n]; }
+  }));
+}
+
+function updateForestLegend() {
+  $("#forestLegend").classList.toggle("hidden", !overlaysOn() || !rules);
 }
 
 function renderForestLegend() {
   const box = $("#forestLegend");
-  box.classList.toggle("hidden", !$("#showOverlay").checked || !rules);
+  updateForestLegend();
   if (!rules) return;
   const { shade, cut } = S.overlay;
   const rgb = (c, k) => `rgb(${c.map(v => Math.round(v * k)).join(",")})`;
@@ -200,6 +228,7 @@ function renderForestLegend() {
 }
 
 async function reloadOverlay(name) {
+  delete overlayLoading[name];
   if (overlays[name]) { map.removeLayer(overlays[name]); delete overlays[name]; }
 }
 

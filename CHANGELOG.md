@@ -13,6 +13,10 @@ All notable changes to ForestStudio XP are listed here. The format follows
 - The Tiles tab lists each pack and warns when it is disabled in `scenery_packs.ini`, below X-World's
   trees, or above X-World's VFR landmarks.
 
+- Tiles only show, and can only be clicked, once the map is zoomed in enough to tell them apart; further
+  out a "Zoom in" button takes you there. The forest overlay shows one zoom level closer, and its
+  pictures load only for the part of the map in view.
+
 ### Removed
 - Moving tiles and links from older pack layouts (`forest_<region>`, `forest_studio_xp`). Tiles built
   with 0.1.x stay in `out/forest_studio_xp` and aren't used: remove that link from Custom Scenery and

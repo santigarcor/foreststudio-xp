@@ -398,7 +398,8 @@ old records without them load as builds. Only one job (build or download) runs a
   map; select tiles of several regions and build them together; "Go to region…" moves the map; no
   region picker in the header); tile status colours (cached,
   built, installed, selected; **outdated** = orange; no ortho status — not relevant); click/shift-click selection
-  (no "select all": the owner selects by hand); **Select outdated**; forest overlay (colour = biome
+  (no "select all": the owner selects by hand); shown from a zoom on (app.js): tiles `TILE_ZOOM` 5, overlay
+  `OVERLAY_ZOOM` 6, names `LABEL_ZOOM` 7; further out than 5 a "Zoom in" button; overlay PNGs load only for tiles in view; **Select outdated**; forest overlay (colour = biome
   or plantation, lilac = scrub, brightness = density, red = cut out, yellow = OSM trees, light blue =
   town trees) with legend. **The map updates as each tile finishes** during a job (`poll()` →
   `refreshFinished`: overlay + status colours + Tile info, one `refreshStatus()` per batch of newly

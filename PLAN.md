@@ -742,3 +742,8 @@ An outside review of the work so far (B1–B3, N1–N8, P1–P8) was agreed with
 - `forest/continents.py` decides by position only. X-World America matches 100 % (5,218 tiles) and Europe all but 4 (Tunisia, Syria and Iraq edges); they share no tile.
 - Owner: no migration code and no `forest_colombia` any more (the app has no users to migrate yet). `migrate.run_packs`, `legacy_packs` and `our_links` removed. On this PC, done by hand 2026-12-25: `out/forest_studio_xp` renamed to `out/forest_studio_xp_america` (59 tiles, all America), junction replaced, line 46 of `scenery_packs.ini` renamed in place (backup `scenery_packs.ini.20261225-134828`).
 - New: a row per pack in the Tiles tab, and warnings when it is disabled, under X-World's trees or over its VFR layer. Checked in the UI with a fake X-Plane folder, and by the owner in the simulator (America pack, 2026-12-25).
+
+### 2026-12-25 — Map: tiles and overlay only when zoomed in
+
+- Owner's idea: people should zoom in to select, and tiles and the forest PNG should only be drawn where they can be recognised. First tried at zoom 7 for everything; the owner asked for two levels: tiles from zoom 5 (≈ 23 px, so all of Colombia still shows them), overlay from 6 (≈ 45 px). Names stay at 7 (≈ 91 px, as before). Below 5: no tiles or legends, and a button that zooms in. The selection is kept while zoomed out (list in the Tiles tab).
+- Overlay PNGs are now requested only for built tiles in or near the view, instead of every built tile on start.
