@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 import forest
-from forest import config
+from forest import config, pack
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -65,3 +65,16 @@ def test_installed_layout_counts_the_install_folder(tmp_path, monkeypatch):
         m.setattr(config, "REPO_ROOT", install / "app")
         m.setattr(sys, "base_prefix", str(install / "python"))
         assert config.program_folders() == [install / "app", install]
+
+
+def test_pth_stays_inside_the_package_when_built_through_a_link(tmp_path):
+    """macOS: the temp folder is /var/..., Python reports /private/var/... (a symlink). The .pth must
+    still point to the app next to it once the package is moved."""
+    real = tmp_path / "real" / "deep" / "stage"
+    site = real / "python" / "lib" / "python3.13" / "site-packages"
+    site.mkdir(parents=True)
+    link = tmp_path / "link"
+    pack.make_link(real, link)
+    _build().write_pth(site, link / "python")
+    rel = (site / "foreststudio_xp.pth").read_text(encoding="utf-8").strip()
+    assert Path(rel).parts == ("..", "..", "..", "..", "app")

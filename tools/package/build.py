@@ -193,8 +193,14 @@ def check_paths(root: Path) -> None:
 
 
 def write_pth(site: Path, home: Path) -> None:
-    """<root>/app on the module path, relative to site-packages (the tree is relocatable)."""
-    rel = os.path.relpath(home.parent / "app", site)
+    """<root>/app on the module path, relative to site-packages (the tree is relocatable).
+    Both sides resolved: on macOS the temp folder is /var/… but Python reports /private/var/…, and
+    mixing them gave a path back to the build folder: the installed app did not start (0.2.0, 2026-12-28)."""
+    root = home.resolve().parent
+    site = site.resolve()
+    if not site.is_relative_to(root):
+        sys.exit(f"site-packages is outside the package: {site}")
+    rel = os.path.relpath(root / "app", site)
     (site / "foreststudio_xp.pth").write_text(rel + "\n", encoding="utf-8")
 
 
@@ -284,6 +290,9 @@ def build_macos(root: Path, version: str, arch: str, out: Path, work: Path) -> P
     res.mkdir()
     shutil.move(str(root / "python"), res / "python")
     shutil.move(str(root / "app"), res / "app")
+    # The build folder's app/ is gone now, so this fails if the package still points there.
+    env = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}
+    run([res / "python" / "bin" / "python3", "-I", "-B", "-c", "import forest"], env=env, cwd=work)
     launcher = contents / "MacOS" / "ForestStudioXP"
     shutil.copy2(HERE / "macos" / "launcher.sh", launcher)
     make_executable(launcher)
