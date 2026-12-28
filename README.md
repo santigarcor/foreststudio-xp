@@ -92,7 +92,7 @@ press **Uninstall packs** in the app first, then delete the data folder shown in
 
 ### macOS
 
-The installer is for Apple Silicon Macs (M1 or newer) and can reach a new release later than the others.
+The installer is for Apple Silicon Macs (M1 or newer) with macOS 15 or later, and can reach a new release later than the others.
 On an Intel Mac, run ForestStudio [from source](#from-source).
 
 Open `ForestStudio-XP-<version>-macos-arm64.dmg` and drag **ForestStudio XP** into Applications. The app
