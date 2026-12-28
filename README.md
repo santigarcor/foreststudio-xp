@@ -1,6 +1,7 @@
 # ForestStudio XP
 
 [![Tests](https://github.com/santigarcor/foreststudio-xp/actions/workflows/tests.yml/badge.svg)](https://github.com/santigarcor/foreststudio-xp/actions/workflows/tests.yml)
+[![Made with the help of Claude](https://img.shields.io/badge/made%20with%20the%20help%20of-Claude-D97757)](https://claude.com/claude-code)
 
 Better forests for **X-Plane 12**, built from real satellite and map data.
 
