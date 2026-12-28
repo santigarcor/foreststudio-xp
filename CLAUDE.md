@@ -7,8 +7,8 @@ Regions). It is meant to become an open-source project (repo:
 https://github.com/santigarcor/foreststudio-xp, license GPL-3.0); do not ship more regions in the repo unless asked
 (users add their own in the app).
 
-`PLAN.md` is the detailed historical log of every decision, measurement and finding (dated). This
-file is the authoritative summary; keep both up to date when something important changes.
+This file is the authoritative technical summary; keep it up to date when something important changes.
+The old dated decision log (`PLAN.md`, removed 2026-12-28) is in git history: `git show a51f15d:PLAN.md`.
 
 ---
 
@@ -618,7 +618,7 @@ frame limiter off: ~100 fps at 27M, 90–100 fps at 35M / 0.75, which the owner 
   Authenticode, Apple Developer ID + notarization) for the installers.
 - Owner checks in the sim: town-tree density, scrub, xeric trees, the new OSM mangroves (SKCG).
 - OSM multipolygon holes are dropped: ~80 km² of forest on river islands (+07-074, +06-075) is cut
-  as water. Fix parked (changes tiles; see PLAN.md 2026-11-21).
+  as water. Fix parked (changes tiles; details in the old PLAN.md, 2026-11-21).
 - Test on a real Mac / Linux machine (only CI so far).
 - Other regions: owners check the global default forest types in the sim (temperate seasons,
   boreal, Mediterranean, desert scrub) and tune `config/rules/_global.toml`.

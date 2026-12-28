@@ -262,7 +262,7 @@ Tree models and textures are X-Plane 12's own default forests. They're reference
 ```
 
 Tests run in temporary folders and never touch your real data or X-Plane. `CLAUDE.md` has the
-technical overview (architecture, build pipeline, X-Plane details) and `PLAN.md` the decision log.
+technical overview (architecture, build pipeline, X-Plane details).
 
 ## License
 

@@ -6,7 +6,7 @@ Facts from the X-Plane "DSF Usage" spec:
 - sim/exclude_for takes a rectangle "west/south/east/north".
 
 The text keywords (POLYGON_DEF, BEGIN_POLYGON, ...) follow DSFTool's -dsf2text output
-(verified in phase 0: a compiled tile decodes back identically, see PLAN.md).
+(verified in phase 0: a compiled tile decodes back identically).
 """
 
 from __future__ import annotations
@@ -65,7 +65,7 @@ def season_rasters(always: str, size: int = 128) -> list[Raster]:
     """Rasters that hold one season all year.
 
     Base-mesh tiles encode "all year" as <season>1=365, <season>2=0 with every other
-    value 0 (seen in +06-076, see PLAN.md).
+    value 0 (seen in +06-076).
     """
     days = {n: 0 for n in SEASON_RASTERS}
     days[f"{always}1"] = 365
