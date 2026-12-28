@@ -6,21 +6,22 @@ All notable changes to ForestStudio XP are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-25
+
 ### Changed
 - One X-Plane pack per continent (`forest_studio_xp_america`, `forest_studio_xp_europe`, …) instead of
   one for everything, so each fits between layers 3 and 4 of its simHeaven X-World continent. A tile's
   continent depends only on its position, and matches X-World's own split.
 - The Tiles tab lists each pack and warns when it is disabled in `scenery_packs.ini`, below X-World's
   trees, or above X-World's VFR landmarks.
-
 - Tiles only show, and can only be clicked, once the map is zoomed in enough to tell them apart; further
   out a "Zoom in" button takes you there. The forest overlay shows one zoom level closer, and its
   pictures load only for the part of the map in view.
 
 ### Removed
 - Moving tiles and links from older pack layouts (`forest_<region>`, `forest_studio_xp`). Tiles built
-  with 0.1.x stay in `out/forest_studio_xp` and aren't used: remove that link from Custom Scenery and
-  build the tiles again.
+  with 0.1.x stay in `out/forest_studio_xp` and aren't used: remove that link from Custom Scenery, then
+  rename the folder to its continent's pack (if all its tiles are on one) or build the tiles again.
 
 ## [0.1.1] - 2026-12-10
 
@@ -57,6 +58,7 @@ First public release.
 - Parallel builds in worker processes, sized to the computer's cores and memory.
 - Command line (`forest`) for debugging, running the same tasks as the app.
 
-[Unreleased]: https://github.com/santigarcor/foreststudio-xp/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/santigarcor/foreststudio-xp/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/santigarcor/foreststudio-xp/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/santigarcor/foreststudio-xp/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/santigarcor/foreststudio-xp/releases/tag/v0.1.0
