@@ -59,13 +59,15 @@ The version lives only in `forest/__init__.py` `__version__` (pyproject's versio
 shown in the header, Settings → About and the pack's `CREDITS.txt`). To release: bump `__version__`, add
 `docs/releases/<v>.md` (the release notes, required) and a `CHANGELOG.md` entry, commit, and tag
 `v<v>` (owner only; a `-` in the tag, e.g. `v0.2.0-beta1`, makes a pre-release).
-`.github/workflows/release.yml` then runs the Windows + Linux tests (`tests.yml`, `only: main`), creates
+`.github/workflows/release.yml` then runs the Windows + Linux tests (`tests.yml`), creates
 a **draft** release with those notes, builds the installers on windows-latest and ubuntu-22.04
 (`package.yml`: `tools/package/build.py --check`, each uploads `<artifact>` + `<artifact>.sha256`),
 merges the checksums into `SHA256SUMS.txt` and publishes the release; if one of these fails it stays a
-draft. **macOS never blocks a release** (since 2026-12-28: GitHub often had no Mac free and gave up after
-15 min): its tests run apart, then macos-15 (arm64) and macos-15-intel builds are added to the published
-release and to `SHA256SUMS.txt`. If they fail, the run is red but the release is out: "Re-run failed jobs".
+draft. **macOS is not built or tested on GitHub** (owner, 2026-12-28:
+it rarely had a Mac free). It is made by hand on a real Mac (the owner's is an M3 Pro → arm64 only, no
+Intel build), from the tag: `uv run --extra dev python -m pytest -q`, then
+`uv run --no-project --python 3.13 python tools/package/build.py --out dist --check`; upload the `.dmg`
+to the published release and add its `.sha256` line to `SHA256SUMS.txt`.
 Manual runs (workflow_dispatch) only make workflow
 artifacts (7 days), and so do pull requests touching `tools/package`, the workflows, `uv.lock` or `pyproject.toml`. Dependencies change → `uv lock` (CI checks `uv lock --check`).
 
@@ -591,8 +593,9 @@ frame limiter off: ~100 fps at 27M, 90–100 fps at 35M / 0.75, which the owner 
 - Integration (`-m integration`): the real pipeline on a synthetic tile (WorldCover/Hansen
   GeoTIFFs, OSM, ecoregions, elevation) → stats, biomes, plantations, overlay, ≤255 windings; refuses
   seasonal assets; compiles with the bundled DSFTool (`-m dsftool`).
-- **CI**: `.github/workflows/tests.yml` runs the suite on Windows (Python 3.11, 3.13), Ubuntu and
-  macOS (3.12) on every push/PR — the only place the Linux/macOS DSFTool and symlinks get exercised —
+- **CI**: `.github/workflows/tests.yml` runs the suite on Windows (Python 3.11, 3.13) and Ubuntu
+  (3.12) on every push/PR — the only place the Linux DSFTool gets exercised; macOS only by hand on the
+  owner's Mac (see Releasing) —
   plus `ruff check forest tests` once (config in `pyproject.toml`).
 - Performance changes must not change tiles: rebuild a tile before/after in a scratch data folder
   (`FORESTSTUDIO_HOME`) and compare polygons (forest type, density, vertices), PNGs and stats.
@@ -622,7 +625,7 @@ frame limiter off: ~100 fps at 27M, 90–100 fps at 35M / 0.75, which the owner 
 - Owner checks in the sim: town-tree density, scrub, xeric trees, the new OSM mangroves (SKCG).
 - OSM multipolygon holes are dropped: ~80 km² of forest on river islands (+07-074, +06-075) is cut
   as water. Fix parked (changes tiles; details in the old PLAN.md, 2026-11-21).
-- Test on a real Mac / Linux machine (only CI so far).
+- Test on a real Mac / Linux machine (only CI so far, and since 2026-12-28 CI has no macOS).
 - Other regions: owners check the global default forest types in the sim (temperate seasons,
   boreal, Mediterranean, desert scrub) and tune `config/rules/_global.toml`.
 - **Not wanted** (owner, 2026-11-21): a "select all Colombia" button (tiles are selected by hand);

@@ -3,9 +3,8 @@ name: Release
 # Tag v<version> (= forest/__init__.py __version__) → tests → a DRAFT GitHub Release with the release
 # notes from docs/releases/<version>.md → installers for Windows and Linux uploaded to it →
 # SHA256SUMS.txt → the release is published. If any of those builds fails it stays a draft.
-# macOS (arm64 + Intel) goes apart and never blocks: its tests start at once, and its installers are
-# added to the release after it is published. GitHub often has no Mac free and gives up after 15 min;
-# the run then shows as failed: "Re-run failed jobs" adds the macOS installers later.
+# macOS isn't built here (GitHub rarely had a Mac free): build it on a real Mac and add it by hand,
+# see CLAUDE.md, Releasing.
 # Manual run (workflow_dispatch) or a pull request touching the packaging: the same builds, uploaded
 # as workflow artifacts only (no release).
 
@@ -35,8 +34,6 @@ jobs:
   tests:
     name: Tests
     uses: ./.github/workflows/tests.yml
-    with:
-      only: main
 
   draft:
     name: Draft release
@@ -102,46 +99,3 @@ jobs:
           gh release upload "$TAG" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
           for f in *.sha256; do gh release delete-asset "$TAG" "$f" --repo "$GITHUB_REPOSITORY" --yes; done
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
-
-  tests-macos:
-    name: Tests (macOS)
-    uses: ./.github/workflows/tests.yml
-    with:
-      only: macos
-
-  package-macos:
-    name: Package (macOS)
-    needs: [tests-macos, publish]
-    # publish is skipped on a manual run or a pull request; still build then.
-    if: ${{ !cancelled() && needs.tests-macos.result == 'success' && (needs.publish.result == 'success' || github.ref_type != 'tag') }}
-    permissions:
-      contents: write
-    uses: ./.github/workflows/package.yml
-    with:
-      systems: '[{"name":"macos-arm64","os":"macos-15"},{"name":"macos-x86_64","os":"macos-15-intel"}]'
-
-  checksums-macos:
-    name: Add the macOS checksums
-    needs: [publish, package-macos]
-    # Also when only one of the two Mac builds worked.
-    if: ${{ !cancelled() && github.ref_type == 'tag' && needs.publish.result == 'success' && needs.package-macos.result != 'skipped' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-      TAG: ${{ github.ref_name }}
-    steps:
-      - name: Merge the new per-file checksums into SHA256SUMS.txt
-        shell: bash
-        run: |
-          mkdir sums && cd sums
-          gh release download "$TAG" --pattern "SHA256SUMS.txt" --output old.txt
-          gh release download "$TAG" --pattern "*.sha256" || { echo "No new macOS files."; exit 0; }
-          # new lines first: they win over an older line for the same file
-          cat *.sha256 old.txt | awk '!seen[$2]++' | sort -k2 > SHA256SUMS.txt
-          cat SHA256SUMS.txt
-          gh release upload "$TAG" SHA256SUMS.txt --clobber
-          for f in *.sha256; do gh release delete-asset "$TAG" "$f" --yes; done
