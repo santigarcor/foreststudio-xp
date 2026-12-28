@@ -5,7 +5,12 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
-  workflow_call:   # the release workflow runs the whole suite before it builds anything
+  workflow_call:   # the release workflow runs the suite before it builds anything
+    inputs:
+      only:
+        description: "main = Windows + Linux, macos = macOS; empty = all of them"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -13,7 +18,7 @@ permissions:
 concurrency:
   # github.workflow is the caller's name when called ("Release"), so a release never shares (or
   # cancels) the group of an ordinary push run; and a tag's run is never cancelled.
-  group: tests-${{ github.workflow }}-${{ github.ref }}
+  group: tests-${{ github.workflow }}-${{ github.ref }}-${{ inputs.only }}
   cancel-in-progress: ${{ github.ref_type != 'tag' }}
 
 jobs:
@@ -24,11 +29,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { os: windows-latest, python: "3.11" }   # oldest supported
-          - { os: windows-latest, python: "3.13" }   # main platform
-          - { os: ubuntu-latest, python: "3.12" }    # symlink install + bundled Linux DSFTool
-          - { os: macos-latest, python: "3.12" }     # symlink install + bundled macOS DSFTool
+        # 3.11 = oldest supported; Windows = main platform; Linux and macOS = symlink install + their
+        # bundled DSFTool. A release tests macOS apart, so a shortage of Macs can't block it.
+        include: >-
+          ${{ fromJSON(
+          inputs.only == 'main' && '[{"os":"windows-latest","python":"3.11"},{"os":"windows-latest","python":"3.13"},{"os":"ubuntu-latest","python":"3.12"}]'
+          || inputs.only == 'macos' && '[{"os":"macos-latest","python":"3.12"}]'
+          || '[{"os":"windows-latest","python":"3.11"},{"os":"windows-latest","python":"3.13"},{"os":"ubuntu-latest","python":"3.12"},{"os":"macos-latest","python":"3.12"}]'
+          ) }}
     steps:
       - uses: actions/checkout@v7
 

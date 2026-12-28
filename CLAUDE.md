@@ -59,11 +59,14 @@ The version lives only in `forest/__init__.py` `__version__` (pyproject's versio
 shown in the header, Settings → About and the pack's `CREDITS.txt`). To release: bump `__version__`, add
 `docs/releases/<v>.md` (the release notes, required) and a `CHANGELOG.md` entry, commit, and tag
 `v<v>` (owner only; a `-` in the tag, e.g. `v0.2.0-beta1`, makes a pre-release).
-`.github/workflows/release.yml` then runs the test suite (`tests.yml` is `workflow_call`-able), creates
-a **draft** release with those notes, builds the installers on windows-latest, macos-15 (arm64),
-macos-15-intel and ubuntu-22.04 (`tools/package/build.py --check`, each uploads
-`<artifact>` + `<artifact>.sha256`), merges the checksums into `SHA256SUMS.txt` and publishes the
-release; if any build fails it stays a draft. Manual runs (workflow_dispatch) only make workflow
+`.github/workflows/release.yml` then runs the Windows + Linux tests (`tests.yml`, `only: main`), creates
+a **draft** release with those notes, builds the installers on windows-latest and ubuntu-22.04
+(`package.yml`: `tools/package/build.py --check`, each uploads `<artifact>` + `<artifact>.sha256`),
+merges the checksums into `SHA256SUMS.txt` and publishes the release; if one of these fails it stays a
+draft. **macOS never blocks a release** (since 2026-12-28: GitHub often had no Mac free and gave up after
+15 min): its tests run apart, then macos-15 (arm64) and macos-15-intel builds are added to the published
+release and to `SHA256SUMS.txt`. If they fail, the run is red but the release is out: "Re-run failed jobs".
+Manual runs (workflow_dispatch) only make workflow
 artifacts (7 days), and so do pull requests touching `tools/package`, the workflows, `uv.lock` or `pyproject.toml`. Dependencies change → `uv lock` (CI checks `uv lock --check`).
 
 **Packaging** (`tools/package/`, 2026-11-25; no PyInstaller): a python-build-standalone CPython

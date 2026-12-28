@@ -92,7 +92,7 @@ press **Uninstall packs** in the app first, then delete the data folder shown in
 ### macOS
 
 Open `ForestStudio-XP-<version>-macos-arm64.dmg` (Apple Silicon) or `-macos-x86_64.dmg` (Intel) and drag
-**ForestStudio XP** into Applications. The app isn't signed by Apple, so the first launch is blocked:
+**ForestStudio XP** into Applications. The macOS files can reach a new release later than the others. The app isn't signed by Apple, so the first launch is blocked:
 
 1. Open ForestStudio XP once; macOS says it can't be opened. Click **Done** (not Move to Trash).
 2. Open *System Settings → Privacy & Security*, scroll down to "ForestStudio XP was blocked" and click
