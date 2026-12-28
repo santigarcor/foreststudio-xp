@@ -9,6 +9,8 @@ place, the wrong type, or missing. ForestStudio XP builds a forest overlay tile 
 10 m satellite land cover, tree-cover maps, OpenStreetMap and biome maps, using X-Plane's own
 default tree models. It's a desktop app: pick tiles on a map, press **Build**, fly.
 
+![Forested hills near Rionegro, Colombia, in X-Plane 12 with ForestStudio XP](docs/images/rionegro-hills.jpg)
+
 It ships with **Colombia** (hand-tuned forest types). Other countries or states can be added in
 **Data → Regions** from Geofabrik's list of OpenStreetMap downloads: a new region gets the 1° tiles
 its outline touches and default forest types that pick, for each spot, X-Plane's own forest for
@@ -18,6 +20,29 @@ orchards and town trees for the climate. You can edit them in Build → Forest t
 (downloaded once) and about 1 MB more per tile. Regions between the
 tropics use evergreen trees only; others use X-Plane's seasonal forests. Tiles on a border read
 every downloaded country file that covers them.
+
+## Before and after
+
+The same camera position with simHeaven X-World alone (before) and with ForestStudio XP added (after).
+
+**Hills near Rionegro**: trees on the wooded slopes the ortho photo shows.
+
+![Hills near Rionegro before and after ForestStudio XP](docs/images/rionegro-hills-before-after.jpg)
+
+**Cartagena**: evergreen trees instead of autumn colours, and the hill's roads kept clear.
+
+![Cartagena before and after ForestStudio XP](docs/images/cartagena-city-before-after.jpg)
+
+**Coast north of Cartagena**: woodland and mangroves around the lagoons.
+
+![Coast north of Cartagena before and after ForestStudio XP](docs/images/cartagena-mangroves-before-after.jpg)
+
+The difference is biggest where OpenStreetMap has few forests mapped, like much of Colombia. Where they
+are already well mapped, like north Florida, the change is subtler.
+
+**Outside Colombia**: pine and mixed forest around Jacksonville, Florida (KJAX), with ForestStudio XP.
+
+![Forests around Jacksonville airport, Florida, with ForestStudio XP](docs/images/florida-jacksonville.jpg)
 
 ## What you get
 
@@ -174,6 +199,8 @@ whatever forests you had before.
 
 ## Using the app
 
+![The Build view: map with the forest overlay, its legend and the Tiles tab](docs/images/app-build.jpg)
+
 | View | What it's for |
 |---|---|
 | **Build** | Map with tile status (selected, installed, built, outdated, data downloaded), the forest overlay preview, and the side tabs: **Tiles** (select, build, install, delete, tile info), **Profile** (performance settings, with Reset to defaults) and **Forest types** (which X-Plane forest grows in each biome and elevation band, plus plantations). |
@@ -181,6 +208,8 @@ whatever forests you had before.
 | **Data** | Your regions (add countries or states from Geofabrik's list; their map data downloads right away), each region's OpenStreetMap file (check for and get newer map data), the biome map, and each tile's data. You can also download data for selected tiles without building them. |
 | **Disk space** | How much space everything takes, and safe clean-ups. |
 | **Settings** | X-Plane folder, where ForestStudio keeps its data, setup checks and credits. |
+
+![The Data view: regions and the list of countries to add](docs/images/app-regions.jpg)
 
 **Outdated tiles**: if you change the profile or forest types, or update the OpenStreetMap data,
 tiles you already built no longer match. They get an orange outline on the map. **Select outdated**

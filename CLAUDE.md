@@ -614,7 +614,7 @@ frame limiter off: ~100 fps at 27M, 90–100 fps at 35M / 0.75, which the owner 
 
 ## Parked ideas / not done yet
 
-- First public release: README screenshots, issue templates/CONTRIBUTING; code signing (Windows
+- First public release: issue templates/CONTRIBUTING; code signing (Windows
   Authenticode, Apple Developer ID + notarization) for the installers.
 - Owner checks in the sim: town-tree density, scrub, xeric trees, the new OSM mangroves (SKCG).
 - OSM multipolygon holes are dropped: ~80 km² of forest on river islands (+07-074, +06-075) is cut
