@@ -97,3 +97,23 @@ def test_data_status_lists_tiles_and_stale_osm(sandbox):
     assert st["osm"]["colombia"]["exists"] and not st["ecoregions"]["exists"]
     (t,) = st["tiles"]
     assert t["tile"] == "+06-076" and t["satellite"] and t["osm"] and t["osm_stale"] and not t["built"]
+
+
+def test_https_trusts_certifi_besides_the_system_store(monkeypatch):
+    """A Windows store without the root a server needs must not break downloads."""
+    import ssl
+
+    import certifi
+
+    from forest.fetch import sources
+
+    monkeypatch.setattr(ssl, "enum_certificates", lambda store: [], raising=False)   # empty Windows store
+    sources.ssl_context.cache_clear()
+    try:
+        ctx = sources.ssl_context()
+        trusted = set(ctx.get_ca_certs(binary_form=True))
+        bundle = set(ssl.create_default_context(cafile=certifi.where()).get_ca_certs(binary_form=True))
+        assert bundle and bundle <= trusted
+        assert ctx.verify_mode == ssl.CERT_REQUIRED and ctx.check_hostname   # still checked
+    finally:
+        sources.ssl_context.cache_clear()

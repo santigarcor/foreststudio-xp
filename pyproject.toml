@@ -13,6 +13,7 @@ dependencies = [
   "numpy>=2.2", "scipy>=1.15", "shapely>=2.1", "rasterio>=1.4", "pyproj>=3.7",
   "osmium>=4.0",      # reads the Geofabrik .osm.pbf extract
   "pyshp>=2.3",       # reads the RESOLVE ecoregions shapefile
+  "certifi",          # up-to-date HTTPS certificates for the downloads
   "psutil>=6.0",      # cores / RAM for parallel builds, peak memory per build
   "pywebview>=6.2",   # the desktop window (Edge WebView2 on Windows, WKWebView on macOS)
   # Linux: Qt WebEngine. The GTK backend needs PyGObject, which has no wheels and can't come from

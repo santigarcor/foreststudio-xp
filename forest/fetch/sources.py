@@ -8,17 +8,34 @@ when it was downloaded, so the app can tell whether a newer version exists.
 from __future__ import annotations
 
 import json
+import ssl
 import time
 import urllib.request
 from email.utils import parsedate_to_datetime
+from functools import lru_cache
 from pathlib import Path
 from typing import Callable
+
+import certifi
 
 USER_AGENT = "ForestStudio-XP (X-Plane scenery generator)"
 CHUNK = 1 << 20
 
 # Each region's OSM extract is set in its region file (config/regions/<name>.toml).
 ECOREGIONS_URL = "https://storage.googleapis.com/teow2016/Ecoregions2017.zip"
+
+
+@lru_cache(maxsize=1)
+def ssl_context() -> ssl.SSLContext:
+    """The system's certificates plus certifi's list, for every HTTPS download.
+
+    Python reads the Windows store as it is, and Windows only adds a root when one of its own programs
+    needs it: a PC can hold just an expired Let's Encrypt certificate, and Geofabrik then fails with
+    "certificate has expired". The system's stay, for antivirus / company proxies with their own root.
+    """
+    ctx = ssl.create_default_context()
+    ctx.load_verify_locations(certifi.where())
+    return ctx
 
 
 def osm_url(region: str) -> str:
@@ -50,7 +67,7 @@ def read_meta(p: Path) -> dict:
 def remote_info(url: str, timeout: float = 30) -> dict:
     """Server date (unix seconds) and size, from a HEAD request."""
     req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    with urllib.request.urlopen(req, timeout=timeout, context=ssl_context()) as r:
         lm = r.headers.get("Last-Modified")
         return {"remote_date": int(parsedate_to_datetime(lm).timestamp()) if lm else None,
                 "remote_size": int(r.headers.get("Content-Length") or 0) or None}
@@ -62,7 +79,7 @@ def download(url: str, dest: Path, progress: Callable[[int, int | None], None] |
     part = dest.with_name(dest.name + ".part")
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
-        with urllib.request.urlopen(req, timeout=60) as r, part.open("wb") as fh:
+        with urllib.request.urlopen(req, timeout=60, context=ssl_context()) as r, part.open("wb") as fh:
             total = int(r.headers.get("Content-Length") or 0) or None
             lm = r.headers.get("Last-Modified")
             done = 0

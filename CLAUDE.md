@@ -169,7 +169,9 @@ forest/
                    out/studio/<tile>.{txt,stats.json,overlay.png,preview.png}; built_dsfs()
   fetch/
     sources.py     country-wide files: Geofabrik .pbf + RESOLVE zip — download (.part → rename,
-                   `<file>.json` meta: server date/size/downloaded), status, check_update (HEAD)
+                   `<file>.json` meta: server date/size/downloaded), status, check_update (HEAD);
+                   ssl_context() = system certificates + certifi, pass it to every HTTPS urlopen
+                   (Windows may hold only an expired Let's Encrypt root → Geofabrik failed)
     rasters.py     ESA WorldCover 2021 (COG windows), Hansen GFC v1.12 treecover2000 + lossyear
                    (GDAL HTTP retries: 4 × 5 s, so one network blip doesn't fail a tile)
     geofabrik.py   Geofabrik index-v1.json (cache/osm/geofabrik-index.json): tree of extracts,

@@ -106,9 +106,9 @@ def write(pbf: Path, osm_url: str, timeout: float = 30) -> Path:
     url = poly_url(osm_url)
     if not url:
         raise ValueError(f"{pbf.name}: not a Geofabrik download, its outline is unknown")
-    from forest.fetch.sources import USER_AGENT
+    from forest.fetch.sources import USER_AGENT, ssl_context
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    with urllib.request.urlopen(req, timeout=timeout, context=ssl_context()) as r:
         text = r.read().decode("utf-8", "replace")
     return write_tiles(pbf, shares_of(parse_poly(text)), url)
 

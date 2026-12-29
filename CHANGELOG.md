@@ -6,6 +6,13 @@ All notable changes to ForestStudio XP are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-29
+
+### Fixed
+- Downloads from Geofabrik (the region list and the OpenStreetMap files) failed with "certificate has
+  expired" on PCs where Windows only holds an old Let's Encrypt certificate, which also left the map
+  without tiles. Downloads now also trust the up-to-date certificate list that comes with the app.
+
 ## [0.2.0] - 2026-12-25
 
 ### Changed
@@ -58,7 +65,8 @@ First public release.
 - Parallel builds in worker processes, sized to the computer's cores and memory.
 - Command line (`forest`) for debugging, running the same tasks as the app.
 
-[Unreleased]: https://github.com/santigarcor/foreststudio-xp/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/santigarcor/foreststudio-xp/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/santigarcor/foreststudio-xp/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/santigarcor/foreststudio-xp/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/santigarcor/foreststudio-xp/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/santigarcor/foreststudio-xp/releases/tag/v0.1.0

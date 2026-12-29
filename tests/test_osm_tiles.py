@@ -40,7 +40,8 @@ def test_write_from_poly_and_read(sandbox, monkeypatch):
     pbf = sandbox.cache / "osm" / "x-latest.osm.pbf"
     asked = []
 
-    def fake_open(req, timeout=0):
+    def fake_open(req, timeout=0, context=None):
+        assert context is not None                                  # sources.ssl_context
         asked.append(req.full_url)
         return io.BytesIO(POLY.encode())
 
